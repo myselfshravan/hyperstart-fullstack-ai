@@ -54,6 +54,26 @@ Requires Node.js 22 or newer.
         └─ 5. Wire       merges db:push / db:types / stripe:listen into package.json, writes .env.example
 ```
 
+What the generated app does on every AI request:
+
+```mermaid
+sequenceDiagram
+    participant B as Browser (/dashboard)
+    participant R as /api/ai/generate
+    participant DB as Supabase Postgres
+    participant M as OpenAI / Claude
+    B->>R: prompt + Supabase access token
+    R->>DB: verify token, claim_generation() (atomic UPDATE)
+    alt over the limit
+        R-->>B: 429 Upgrade your plan
+    else credit claimed
+        R->>M: generateText({ provider, model, prompt })
+        M-->>R: text + tokens
+        R->>DB: insert generation (refund_generation() if the model failed)
+        R-->>B: response + live usage meter
+    end
+```
+
 Hyperstart doesn't fork a frozen boilerplate. It runs the official scaffolders, then layers its files on top, so you always start on the current Next.js.
 
 ## 📁 What the AI SaaS template generates
