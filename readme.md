@@ -1,489 +1,187 @@
 # ⚡ Hyperstart Fullstack AI
 
-🚀 **Generate production-ready, full-stack applications with real features. Deploy your business in minutes, not months.**
+**One command. A working AI SaaS: auth, database, AI models and Stripe billing, already wired together.**
 
-Hyperstart is the CLI tool that creates **complete, working applications** - not just templates. Like Lovable/Bolt, but for your terminal.
+[![npm](https://img.shields.io/npm/v/hyperstart-fullstack-ai.svg)](https://www.npmjs.com/package/hyperstart-fullstack-ai)
+[![CI](https://github.com/myselfshravan/hyperstart-fullstack-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/myselfshravan/hyperstart-fullstack-ai/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-[![npm version](https://badge.fury.io/js/hyperstart-fullstack-ai.svg)](https://badge.fury.io/js/hyperstart-fullstack-ai)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-
-## 🚀 Production-Ready Applications
-
-### 🤖 AI SaaS Platform
-**Complete content generation business** - Ready to compete with Jasper, Copy.ai
-- ✅ **OpenAI/Anthropic integration** - Multiple AI providers with unified interface
-- ✅ **Real AI chat interface** - Working conversations with history & persistence  
-- ✅ **Stripe billing system** - Subscription plans, usage limits, webhooks
-- ✅ **User workspaces** - Multi-tenant architecture with proper permissions
-- ✅ **Usage analytics** - Track generations, costs, and user behavior
-- ✅ **API endpoints** - Ready for mobile apps and integrations
-
-### 🛒 E-commerce Platform *(Coming Soon)*
-**Complete online store** - Ready to compete with basic Shopify stores
-- ✅ **Stripe payments** - Full checkout flow with webhooks
-- ✅ **Inventory management** - Product catalog with stock tracking
-- ✅ **Order processing** - Complete fulfillment workflow
-- ✅ **Customer accounts** - Order history and wishlist features
-
-### 📱 Social Media App *(Coming Soon)*
-**Twitter/Instagram clone** - Ready for real users
-- ✅ **Real-time feed** - Posts, likes, comments with live updates
-- ✅ **File uploads** - Images and videos with Cloudinary
-- ✅ **User profiles** - Following/follower system
-- ✅ **Push notifications** - Engagement alerts
-
-### 📊 Project Management *(Coming Soon)*
-**Asana/Trello competitor** - Ready for teams
-- ✅ **Task management** - Assignments, due dates, priorities
-- ✅ **Team collaboration** - Real-time updates and comments
-- ✅ **Time tracking** - Built-in billing system
-- ✅ **File sharing** - Document attachments and version control
-
-### 🎓 Learning Platform *(Coming Soon)*
-**Teachable/Thinkific competitor** - Ready to sell courses
-- ✅ **Course creation** - Video uploads and lessons
-- ✅ **Student progress** - Completion tracking and certificates
-- ✅ **Payment processing** - Course sales with Stripe
-- ✅ **Discussion forums** - Q&A and community features
-
-## 💡 Why Hyperstart?
-
-**Traditional scaffolding tools give you templates. Hyperstart gives you businesses.**
-
-| Old Way | Hyperstart Way |
-|---------|----------------|
-| 🙄 Fake UI mockups | ✅ Real working applications |
-| 🙄 Hardcoded demo data | ✅ Live databases and APIs |
-| 🙄 "TODO: Add authentication" | ✅ Production auth system |
-| 🙄 No payment processing | ✅ Stripe integration ready |
-| 🙄 Deploy... nothing works | ✅ Deploy → immediate revenue |
-
-## 📦 Quick Start
+<!-- demo.gif goes here: npx hyperstart-fullstack-ai my-app → npm run dev → /dashboard chat -->
 
 ```bash
-npx hyperstart-fullstack-ai my-business
+npx hyperstart-fullstack-ai my-ai-app
 ```
 
-**Choose your business type:**
-1. 🤖 **AI SaaS Platform** - OpenAI/Anthropic integration + Stripe billing
-2. 🛒 **E-commerce Store** - Complete store with payments *(coming soon)*
-3. 📱 **Social Media App** - Real-time feed and user profiles *(coming soon)*
-4. 📊 **Project Management** - Team collaboration tool *(coming soon)*
-5. 🎓 **Learning Platform** - Course creation and sales *(coming soon)*
+Every AI product starts with the same week of plumbing: sign-up, a profiles table, row-level security, an API route that calls a model, usage limits, a pricing page, Stripe webhooks. **Hyperstart skips that week.** You answer a few questions. You get a Next.js app that signs users in, talks to OpenAI and Claude, meters every request and takes payments. Then you write the part that's actually yours.
 
-**Framework:** Next.js 14 (recommended) or React + Vite
-**Styling:** shadcn/ui + Tailwind CSS (beautiful, accessible components)
-**Backend:** Supabase (auth, database, storage)
-**Payments:** Stripe (subscriptions, usage billing)
+- 🔐 **Supabase auth + Postgres** with row-level security and a profile created for every new user
+- 🤖 **OpenAI and Claude behind one `generateText()`.** Pick the model per request.
+- 📊 **A real dashboard** with a chat UI and a live usage meter. Limits are enforced in Postgres with one atomic `UPDATE`, so a burst of parallel requests can't overshoot them.
+- 💳 **Stripe checkout + webhooks** that upgrade plans, reset the monthly quota on every paid renewal and downgrade on cancel
+- 🎨 **Tailwind v4 + shadcn/ui** theme, or plain Tailwind
+- ▲ **Vercel-ready.** It passes `tsc`, `next build` and `npm run lint` out of the box.
 
-## 🚀 15-Minute Deployment Test
-
-Every application passes this test:
+## 🚀 Quickstart
 
 ```bash
-# 1. Generate your business
-npx hyperstart-fullstack-ai my-saas-business
-
-# 2. Add your API keys
-cd my-saas-business
-cp .env.example .env.local
-# Add: Supabase, OpenAI, Stripe keys
-
-# 3. Launch locally
-npm install
-npm run dev
-
-# 4. Deploy to production
-npx vercel
-
-# 5. Start charging customers! 💰
+npx hyperstart-fullstack-ai my-ai-app     # Next.js → Tailwind + shadcn/ui → AI SaaS
+cd my-ai-app
+cp .env.example .env.local                # Supabase URL + keys, OpenAI/Anthropic keys, Stripe keys
+npx supabase login                        # once per machine
+npx supabase link && npm run db:push      # tables, RLS, metering functions, new-user trigger
+npm run dev                               # → http://localhost:3000/dashboard
 ```
 
-## 🎯 Real Business Examples
-
-### 🤖 Launch an AI Content Agency
+For payments in local development:
 
 ```bash
-npx hyperstart-fullstack-ai content-genius
-# Choose: AI SaaS Platform
-# Providers: OpenAI + Anthropic  
-# Features: Text generation + Chat assistant
-# Billing: Stripe subscriptions enabled
-
-# Result: Full competitor to Jasper.ai, Copy.ai
-# Revenue: $2,000-$10,000/month potential
+npm run stripe:listen                     # forwards Stripe events to /api/billing/webhook
 ```
 
-### 🛒 Start an E-commerce Business *(Coming Soon)*
+In production, point a Stripe webhook at `/api/billing/webhook` with `checkout.session.completed`, `invoice.paid` and `customer.subscription.deleted`.
 
-```bash
-npx hyperstart-fullstack-ai my-store
-# Choose: E-commerce Platform
-# Features: Product catalog + Stripe checkout
-# Inventory: Stock management + order fulfillment
+Requires Node.js 22 or newer.
 
-# Result: Full competitor to basic Shopify stores  
-# Revenue: $5,000-$50,000/month potential
-```
-
-### 📱 Build the Next Twitter *(Coming Soon)*
-
-```bash
-npx hyperstart-fullstack-ai social-app
-# Choose: Social Media App
-# Features: Real-time feed + user profiles + file uploads
-
-# Result: Production-ready social platform
-# Users: Ready for millions of users
-```
-
-## 📂 AI SaaS Platform Structure
-
-**Production-ready Next.js application with everything you need:**
+## ⚙️ How it works
 
 ```
-my-ai-saas/
+ npx hyperstart-fullstack-ai my-app
+        │
+        ├─ 1. Ask        framework · template · UI kit · AI providers · Stripe
+        ├─ 2. Scaffold   official create-next-app / create-vite (always the latest)
+        ├─ 3. Install    only the SDKs you picked (@supabase/supabase-js, openai, @anthropic-ai/sdk, stripe)
+        ├─ 4. Layer      typed routes, components, hooks, SQL migration, Tailwind v4 theme
+        └─ 5. Wire       merges db:push / db:types / stripe:listen into package.json, writes .env.example
+```
+
+What the generated app does on every AI request:
+
+```mermaid
+sequenceDiagram
+    participant B as Browser (/dashboard)
+    participant R as /api/ai/generate
+    participant DB as Supabase Postgres
+    participant M as OpenAI / Claude
+    B->>R: prompt + Supabase access token
+    R->>DB: verify token, claim_generation() (atomic UPDATE)
+    alt over the limit
+        R-->>B: 429 Upgrade your plan
+    else credit claimed
+        R->>M: generateText({ provider, model, prompt })
+        M-->>R: text + tokens
+        R->>DB: insert generation (refund_generation() if the model failed)
+        R-->>B: response + live usage meter
+    end
+```
+
+Hyperstart doesn't fork a frozen boilerplate. It runs the official scaffolders, then layers its files on top, so you always start on the current Next.js.
+
+## 📁 What the AI SaaS template generates
+
+```
+my-ai-app/
 ├── src/
 │   ├── app/
-│   │   ├── dashboard/       # User dashboard pages
-│   │   ├── api/
-│   │   │   ├── ai/          # AI generation endpoints
-│   │   │   └── billing/     # Stripe webhook handlers
-│   │   ├── auth/            # Authentication pages
-│   │   └── layout.tsx       # Root layout
+│   │   ├── page.tsx                      # landing page → /dashboard
+│   │   ├── dashboard/
+│   │   │   ├── layout.tsx                # AuthProvider for the dashboard
+│   │   │   └── page.tsx                  # sign-in / chat / usage / plans
+│   │   └── api/
+│   │       ├── ai/generate/route.ts      # verifies the Supabase token, claims a generation, calls the model
+│   │       └── billing/
+│   │           ├── checkout/route.ts     # creates a Stripe Checkout session
+│   │           └── webhook/route.ts      # upgrades, renews and downgrades plans
 │   ├── components/
-│   │   ├── ai/              # AI chat interface
-│   │   ├── dashboard/       # Analytics & usage
-│   │   ├── billing/         # Subscription management
-│   │   └── ui/              # shadcn/ui components
-│   ├── lib/
-│   │   ├── ai/              # AI provider configs
-│   │   ├── supabase/        # Database client
-│   │   └── stripe/          # Payment processing
-│   ├── hooks/               # Custom React hooks
-│   └── types/               # TypeScript definitions
+│   │   ├── ai/AIChat.tsx                 # provider + model picker, chat UI
+│   │   ├── auth/AuthForm.tsx             # email + password sign-in / sign-up
+│   │   ├── billing/PricingPlans.tsx      # Free / Pro / Enterprise
+│   │   ├── dashboard/UsageMeter.tsx
+│   │   └── ui/                           # shadcn/ui components you picked
+│   ├── hooks/useAuth.tsx                 # session + profile context
+│   └── lib/
+│       ├── ai/providers.ts               # generateText() for OpenAI + Claude (server only)
+│       ├── ai/models.ts                  # model list shared by UI and API
+│       ├── stripe/config.ts              # Stripe client + checkout helpers (server only)
+│       ├── stripe/plans.ts               # plan names, prices, credits
+│       └── supabase/
+│           ├── client.ts                 # browser client (anon key, RLS applies)
+│           └── admin.ts                  # service-role client + token verification (server only)
 ├── supabase/
-│   └── migrations/          # Database schema
-├── .env.example             # API keys template
-├── vercel.json              # Deployment config
-└── README.md                # Setup instructions
+│   ├── config.toml                       # lets `supabase link` / `db push` run without `supabase init`
+│   └── migrations/20250101000000_initial.sql
+├── .env.example
+└── vercel.json
 ```
 
-## 🔧 Tech Stack
+**Security model:** the browser can only *read* its own profile and history (RLS). Every write goes through the server after the Supabase access token is verified: usage counts, generations, plan changes. Each request claims a generation with a single atomic `UPDATE … WHERE usage_count < usage_limit` (`claim_generation()`), and gets it refunded if the model call fails. Concurrent requests queue on the row lock and re-check the limit, so a burst of parallel requests can't overshoot it. Only the service role can call the metering functions. Users can't raise their own limits, and no secret key ever reaches the client bundle.
 
-**Frontend:**
-- ⚡ **Next.js 14** - App Router, Server Components, TypeScript
-- 🎨 **shadcn/ui** - Beautiful, accessible components
-- 🎯 **Tailwind CSS** - Utility-first styling
-- 📱 **Responsive** - Mobile-first design
+## 🧩 Options
 
-**Backend:**
-- 🗄️ **Supabase** - PostgreSQL database, Auth, Real-time
-- 🤖 **AI Providers** - OpenAI, Anthropic, Google, Groq
-- 💳 **Stripe** - Subscriptions, usage billing, webhooks
-- 🔒 **Row Level Security** - Database-level permissions
+| Prompt | Choices |
+|---|---|
+| Framework | **Next.js** (App Router, TypeScript) · React + Vite |
+| Application | **AI SaaS** (Next.js) · Basic starter with router (Vite) |
+| UI | **Tailwind + shadcn/ui** · Tailwind · Bootstrap (CDN) · React Bootstrap · MUI *(the last three on Vite)* |
+| AI providers | **OpenAI** · **Anthropic Claude** |
+| Payments | Stripe subscriptions on/off |
+| Firebase (Vite) | Auth · Firestore · Storage, with ready-made hooks |
+| PWA (Vite) | `vite-plugin-pwa` with manifest + service worker |
+| Extras | Axios · React Icons · React Hook Form · Yup · Formik · Moment |
 
-**DevOps:**
-- 🚀 **Vercel** - One-click deployment
-- 🔄 **GitHub** - Version control ready
-- 📊 **Analytics** - Usage tracking built-in
-- 🛡️ **Security** - Production-ready auth & permissions
+Default models: `gpt-6.2-sol`, `claude-sonnet-5-5` and `claude-haiku-5-5`. Add more in `src/lib/ai/models.ts`.
 
-## 💻 Code Examples
+## 📜 Scripts added to your app
 
-### 🤖 AI Chat Interface (Generated)
+| Script | Does |
+|---|---|
+| `npm run db:push` | Applies `supabase/migrations` to your linked Supabase project |
+| `npm run db:types` | Generates TypeScript types from your database into `src/types/supabase.ts` |
+| `npm run stripe:listen` | Forwards Stripe webhooks to your local server (payments only) |
 
-```tsx
-'use client'
+Existing scripts are never overwritten.
 
-import { useState } from 'react'
-import { useAuth } from '@/hooks/useAuth'
-import { Button } from '@/components/ui/button'
-import { Textarea } from '@/components/ui/textarea'
+## 🖥️ CLI
 
-export function AIChat() {
-  const { user } = useAuth()
-  const [input, setInput] = useState('')
-  const [messages, setMessages] = useState([])
+```
+$ npx hyperstart-fullstack-ai --help
+Usage: npx hyperstart-fullstack-ai [project-name] [options]
 
-  const handleSend = async () => {
-    // Real API call to your generated endpoints
-    const response = await fetch('/api/ai/generate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        provider: 'openai',
-        model: 'gpt-4',
-        prompt: input,
-        userId: user.id
-      })
-    })
+Scaffold a full-stack AI SaaS (Next.js + Supabase + OpenAI/Claude + Stripe)
+or a React + Vite app, in one command.
 
-    const data = await response.json()
-    setMessages(prev => [...prev, { role: 'assistant', content: data.text }])
-  }
-
-  return (
-    <div className="space-y-4">
-      <Textarea value={input} onChange={(e) => setInput(e.target.value)} />
-      <Button onClick={handleSend}>Generate</Button>
-    </div>
-  )
-}
+Options:
+  -h, --help       Show this help and exit
+  -v, --version    Print the version and exit
 ```
 
-### 💳 Billing Integration (Generated)
-
-```tsx
-import { stripe } from '@/lib/stripe/config'
-import { SUBSCRIPTION_PLANS } from '@/lib/stripe/config'
-
-export async function createCheckoutSession(userId: string, plan: string) {
-  const session = await stripe.checkout.sessions.create({
-    customer_creation: 'always',
-    metadata: { userId },
-    line_items: [{ price: SUBSCRIPTION_PLANS[plan].priceId, quantity: 1 }],
-    mode: 'subscription',
-    success_url: `${process.env.NEXT_PUBLIC_URL}/dashboard?success=true`,
-    cancel_url: `${process.env.NEXT_PUBLIC_URL}/pricing`,
-  })
-  
-  return session
-}
-```
-
-### 🗄️ Database Operations (Generated)
-
-```tsx
-import { supabase } from '@/lib/supabase/client'
-
-export async function saveGeneration(userId: string, prompt: string, result: string) {
-  const { data, error } = await supabase
-    .from('generations')
-    .insert({
-      user_id: userId,
-      type: 'text',
-      prompt,
-      result,
-      tokens_used: result.length
-    })
-
-  if (error) throw error
-  return data
-}
-```
-
-## 🚀 Getting Started
-
-### 1. Generate Your Business
+## 🛠️ Develop
 
 ```bash
-npx hyperstart-fullstack-ai my-ai-business
-```
-
-**Interactive Setup:**
-- Choose: 🤖 AI SaaS Platform  
-- Framework: Next.js 14 (recommended)
-- AI Providers: OpenAI + Anthropic
-- Features: Text generation + Chat assistant
-- Billing: ✅ Stripe subscriptions enabled
-- UI: shadcn/ui + Tailwind CSS
-
-### 2. Configure Your API Keys
-
-```bash
-cd my-ai-business
-cp .env.example .env.local
-```
-
-**Add your keys to `.env.local`:**
-```bash
-# Supabase (Database)
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_key
-
-# AI Providers  
-OPENAI_API_KEY=your_openai_key
-ANTHROPIC_API_KEY=your_anthropic_key
-
-# Payments
-STRIPE_SECRET_KEY=your_stripe_key
-STRIPE_WEBHOOK_SECRET=your_webhook_secret
-```
-
-### 3. Launch Your Business
-
-```bash
-npm install
-npm run dev
-```
-
-**🎉 Your AI SaaS is running at `http://localhost:3000`**
-
-### 4. Deploy to Production
-
-```bash
-# One command deployment
-npx vercel
-
-# Your business is live! Start charging customers 💰
-```
-
-## ⚡ Business Benefits
-
-**Traditional Tools:** Generate templates → Spend weeks building features → Maybe launch
-
-**Hyperstart:** Generate complete business → Add API keys → Start earning revenue
-
-### 💰 Revenue Potential
-
-| Business Type | Revenue Range | Time to Market |
-|---------------|---------------|----------------|
-| 🤖 AI SaaS Platform | $2K-$10K/month | 15 minutes |
-| 🛒 E-commerce Store | $5K-$50K/month | 15 minutes |
-| 📱 Social Media App | User-driven growth | 15 minutes |
-| 📊 Project Management | $1K-$20K/month | 15 minutes |
-| 🎓 Learning Platform | $3K-$30K/month | 15 minutes |
-
-### ⚡ Technical Advantages
-
-✅ **Production-Ready Code** - Not templates, but complete applications  
-✅ **Real Authentication** - Supabase auth with proper permissions  
-✅ **Working Payments** - Stripe integration with webhooks  
-✅ **AI Integration** - OpenAI, Anthropic, Google ready to go  
-✅ **Modern Stack** - Next.js 14, TypeScript, Tailwind CSS  
-✅ **Database Included** - PostgreSQL with migrations  
-✅ **Deployment Ready** - Vercel config included  
-✅ **Mobile Optimized** - Responsive design throughout
-
-## 🔧 Advanced Configuration
-
-### Environment Setup
-
-```bash
-# Development
-npm run dev          # Start development server
-npm run build        # Build for production  
-npm run start        # Start production server
-
-# Database
-npm run db:push      # Push schema to Supabase
-npm run db:generate  # Generate TypeScript types
-npm run db:migrate   # Run migrations
-
-# Payments
-npm run stripe:setup # Configure Stripe webhooks
-```
-
-### Customization
-
-**Add More AI Providers:**
-```bash
-# Add Groq for faster inference
-npm install groq-sdk
-# Update lib/ai/providers.ts
-```
-
-**Extend Database:**
-```sql
--- Add custom tables to supabase/migrations/
-CREATE TABLE custom_features (
-  id UUID DEFAULT uuid_generate_v4() PRIMARY KEY,
-  user_id UUID REFERENCES profiles(id),
-  feature_data JSONB,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-);
-```
-
-**Add Components:**
-```bash
-# Add more shadcn/ui components
-npx shadcn-ui@latest add calendar
-npx shadcn-ui@latest add data-table
-npx shadcn-ui@latest add chart
-```
-
-## 🤝 Contributing
-
-**Help us build the future of application generation!**
-
-### Ways to Contribute:
-- 🏗️ **Build new business templates** - E-commerce, Social, Project Management
-- 🤖 **Add AI providers** - Groq, Google Gemini, Ollama integration
-- 💳 **Payment integrations** - Paddle, LemonSqueezy alternatives
-- 🎨 **UI improvements** - New shadcn/ui components and layouts
-- 🐛 **Bug reports** - Help us make generated apps perfect
-- ⭐ **Star the repo** - Help others discover business-ready generation
-
-### Development Setup
-
-```bash
-git clone https://github.com/myselfshravan/hyperstart-fullstack-ai.git
+git clone https://github.com/myselfshravan/hyperstart-fullstack-ai
 cd hyperstart-fullstack-ai
-npm install
-npm link  # Test your changes locally
-
-# Test the AI SaaS generation
-hyperstart-fullstack-ai test-app
+npm ci
+npm test                                        # node:test, offline, ~1s
+node scripts/e2e-scaffold.mjs /tmp/hs-e2e --build   # real scaffold + tsc + next build (network, a few minutes)
+npm link && hyperstart-fullstack-ai my-app      # try your local copy
 ```
 
-## 🚀 Roadmap
+The CLI has one runtime dependency (`inquirer`). The generator lives in `lib/generate.js`. Template files are in `lib/project-templates.js`.
 
-**🎯 Active Development:**
+## 🗺️ Roadmap
 
-- [x] 🤖 **AI SaaS Platform** - Complete with OpenAI/Anthropic + Stripe
-- [ ] 🛒 **E-commerce Platform** - Full Shopify competitor
-- [ ] 📱 **Social Media App** - Twitter/Instagram clone
-- [ ] 📊 **Project Management** - Asana/Trello alternative  
-- [ ] 🎓 **Learning Platform** - Teachable/Thinkific competitor
+- 🛒 E-commerce: catalog, cart, Stripe checkout, orders
+- 📱 Social: posts, comments, likes, realtime feed
+- 📊 Project management: tasks, teams, time tracking
+- 🎓 Learning platform: courses, progress, certificates
+- Gemini, Groq and Ollama providers
+- Basic starter for Next.js
 
-**🔮 Future Platforms:**
-- [ ] 💬 **WhatsApp Business** - Customer service automation
-- [ ] 📧 **Email Marketing** - Mailchimp alternative
-- [ ] 🏨 **Booking System** - Calendly competitor
-- [ ] 💰 **Fintech App** - Payment processing platform
-- [ ] 🏥 **Healthcare Portal** - Patient management system
+They show in the menu as *coming soon* until they ship. PRs are welcome.
 
-## 🙋‍♂️ FAQ
+## 🙏 Credits
 
-**Q: Is this actually production-ready code?**  
-A: Yes! Unlike template generators, Hyperstart creates complete applications with real authentication, payments, AI integrations, and databases. You can deploy immediately and start charging customers.
-
-**Q: How is this different from create-react-app or create-next-app?**  
-A: Those tools create empty projects. Hyperstart creates complete businesses. Think: empty house vs. fully furnished mansion with working utilities.
-
-**Q: Do I need coding skills to use this?**  
-A: Basic knowledge helps, but the generated code is production-ready. You mainly need to configure API keys and customize the UI/branding.
-
-**Q: What's the cost to run these applications?**  
-A: **Free tiers available:** Supabase (free), Vercel (free), Stripe (2.9% per transaction). You can start for $0/month and scale with revenue.
-
-**Q: Can I white-label and resell these?**  
-A: Yes! MIT license allows commercial use. Many agencies use Hyperstart to deliver client projects faster.
-
-**Q: How do updates work?**  
-A: Each generation is independent. Run `npx hyperstart-fullstack-ai@latest` to get the newest features. Generated code is yours to maintain.
-
-
-## 🏆 Showcase
-
-Built something awesome with Hyperstart? We'd love to feature it! Share your projects:
-
-- Submit via [GitHub Discussions](https://github.com/myselfshravan/hyperstart-fullstack-ai/discussions)
-- Create a PR adding your project to [SHOWCASE.md](SHOWCASE.md)
+Grew out of [quickstart-react](https://github.com/harshgupta20/quickstart-react) by Harsh Gupta.
 
 ## 📄 License
 
-This project is [MIT](LICENSE) licensed - feel free to use it for personal and commercial projects.
-
-## ⭐ Star History
-
-If you find Hyperstart helpful, consider giving us a star! ⭐
-
-[![Star History Chart](https://api.star-history.com/svg?repos=myselfshravan/hyperstart-fullstack-ai&type=Date)](https://star-history.com/#myselfshravan/hyperstart-fullstack-ai&Date)
-
----
-
-**Built with ❤️ by the open source community**
-
-[⚡ Get Started Now](https://github.com/myselfshravan/hyperstart-fullstack-ai) • [📖 Documentation](docs/) • [🚀 Examples](examples/) • [💬 Community](https://github.com/myselfshravan/hyperstart-fullstack-ai/discussions)
+[MIT](LICENSE)
