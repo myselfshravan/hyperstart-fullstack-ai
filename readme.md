@@ -16,8 +16,8 @@ Every AI product starts with the same week of plumbing: sign-up, a profiles tabl
 
 - 🔐 **Supabase auth + Postgres** with row-level security and a profile created for every new user
 - 🤖 **OpenAI and Claude behind one `generateText()`.** Pick the model per request.
-- 📊 **A real dashboard** with a chat UI and a live usage meter, and limits enforced on the server
-- 💳 **Stripe checkout + webhooks** that upgrade and downgrade plans automatically
+- 📊 **A real dashboard** with a chat UI and a live usage meter. Limits are enforced in Postgres with one atomic `UPDATE`, so a burst of parallel requests can't overshoot them.
+- 💳 **Stripe checkout + webhooks** that upgrade plans, reset the monthly quota on every paid renewal and downgrade on cancel
 - 🎨 **Tailwind v4 + shadcn/ui** theme, or plain Tailwind
 - ▲ **Vercel-ready.** It passes `tsc`, `next build` and `npm run lint` out of the box.
 
@@ -27,7 +27,8 @@ Every AI product starts with the same week of plumbing: sign-up, a profiles tabl
 npx hyperstart-fullstack-ai my-ai-app     # Next.js → Tailwind + shadcn/ui → AI SaaS
 cd my-ai-app
 cp .env.example .env.local                # Supabase URL + keys, OpenAI/Anthropic keys, Stripe keys
-npx supabase link && npm run db:push      # tables, RLS policies, new-user trigger
+npx supabase login                        # once per machine
+npx supabase link && npm run db:push      # tables, RLS, metering functions, new-user trigger
 npm run dev                               # → http://localhost:3000/dashboard
 ```
 
@@ -36,6 +37,8 @@ For payments in local development:
 ```bash
 npm run stripe:listen                     # forwards Stripe events to /api/billing/webhook
 ```
+
+In production, point a Stripe webhook at `/api/billing/webhook` with `checkout.session.completed`, `invoice.paid` and `customer.subscription.deleted`.
 
 Requires Node.js 22 or newer.
 
@@ -64,10 +67,10 @@ my-ai-app/
 │   │   │   ├── layout.tsx                # AuthProvider for the dashboard
 │   │   │   └── page.tsx                  # sign-in / chat / usage / plans
 │   │   └── api/
-│   │       ├── ai/generate/route.ts      # verifies the Supabase token, enforces limits, calls the model
+│   │       ├── ai/generate/route.ts      # verifies the Supabase token, claims a generation, calls the model
 │   │       └── billing/
 │   │           ├── checkout/route.ts     # creates a Stripe Checkout session
-│   │           └── webhook/route.ts      # upgrades / downgrades plans
+│   │           └── webhook/route.ts      # upgrades, renews and downgrades plans
 │   ├── components/
 │   │   ├── ai/AIChat.tsx                 # provider + model picker, chat UI
 │   │   ├── auth/AuthForm.tsx             # email + password sign-in / sign-up
@@ -83,12 +86,14 @@ my-ai-app/
 │       └── supabase/
 │           ├── client.ts                 # browser client (anon key, RLS applies)
 │           └── admin.ts                  # service-role client + token verification (server only)
-├── supabase/migrations/20250101000000_initial.sql
+├── supabase/
+│   ├── config.toml                       # lets `supabase link` / `db push` run without `supabase init`
+│   └── migrations/20250101000000_initial.sql
 ├── .env.example
 └── vercel.json
 ```
 
-**Security model:** the browser can only *read* its own profile and history (RLS). Every write goes through the server after the Supabase access token is verified: usage counts, generations, plan changes. Users can't raise their own limits, and no secret key ever reaches the client bundle.
+**Security model:** the browser can only *read* its own profile and history (RLS). Every write goes through the server after the Supabase access token is verified: usage counts, generations, plan changes. Each request claims a generation with a single atomic `UPDATE … WHERE usage_count < usage_limit` (`claim_generation()`), and gets it refunded if the model call fails. Concurrent requests queue on the row lock and re-check the limit, so a burst of parallel requests can't overshoot it. Only the service role can call the metering functions. Users can't raise their own limits, and no secret key ever reaches the client bundle.
 
 ## 🧩 Options
 

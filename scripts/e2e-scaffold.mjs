@@ -10,6 +10,12 @@ import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { generate } from "../lib/generate.js";
+import { buildQuestions } from "../lib/prompts.js";
+
+// Every shadcn/ui component the menu offers, so each one is compiled.
+const ALL_COMPONENTS = buildQuestions()
+    .find((q) => q.name === "shadcnComponents")
+    .choices.map((c) => c.value);
 
 const args = process.argv.slice(2);
 const target = args.find((a) => !a.startsWith("--"));
@@ -31,7 +37,7 @@ const answers = vite
           framework: "vite",
           template: "basic",
           cssFramework: "Tailwind + shadcn/ui",
-          shadcnComponents: ["button", "card", "input"],
+          shadcnComponents: ALL_COMPONENTS,
           isPWA: true,
       }
     : {
@@ -39,7 +45,7 @@ const answers = vite
           framework: "nextjs",
           template: "ai-saas",
           cssFramework: "Tailwind + shadcn/ui",
-          shadcnComponents: ["button", "card", "input"],
+          shadcnComponents: ALL_COMPONENTS,
           aiProviders: ["openai", "anthropic"],
           includePayments: true,
       };

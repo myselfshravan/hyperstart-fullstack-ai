@@ -39,6 +39,7 @@ test("writes the full AI SaaS app", () => {
         "src/lib/stripe/config.ts",
         "src/lib/stripe/plans.ts",
         "supabase/migrations/20250101000000_initial.sql",
+        "supabase/config.toml",
         ".env.example",
         "vercel.json",
     ]) {
@@ -78,6 +79,49 @@ test("users cannot write their own usage limits (no UPDATE policy)", () => {
     assert.match(sql, /ENABLE ROW LEVEL SECURITY/);
     assert.doesNotMatch(sql, /FOR UPDATE/);
     assert.doesNotMatch(sql, /FOR INSERT/);
+});
+
+// The SQL text of one CREATE FUNCTION statement in the migration.
+const functionSql = (sql, name) => {
+    const start = sql.indexOf(`FUNCTION public.${name}(`);
+    assert.ok(start >= 0, `migration defines ${name}`);
+    return sql.slice(start, sql.indexOf("$$;", start) + 3);
+};
+
+test("usage is claimed in one atomic UPDATE and refunded if the model call fails", () => {
+    const projectPath = scaffold();
+    const route = read(projectPath, "src/app/api/ai/generate/route.ts");
+    assert.match(route, /rpc\('claim_generation', \{ p_user_id: user\.id \}\)/);
+    // No read-then-write counter in the route: parallel requests can't overshoot the limit.
+    assert.doesNotMatch(route, /usage_count/);
+    const onModelError = route.slice(route.indexOf("} catch (error) {"));
+    assert.match(onModelError, /rpc\('refund_generation', \{ p_user_id: user\.id \}\)[\s\S]*status: 502/);
+    assert.ok(route.indexOf("claim_generation") < route.indexOf("generateText({"), "claims before calling the model");
+
+    const sql = read(projectPath, "supabase/migrations/20250101000000_initial.sql");
+    const claim = functionSql(sql, "claim_generation");
+    assert.match(claim, /WHERE id = p_user_id AND usage_count < usage_limit/);
+    assert.match(functionSql(sql, "refund_generation"), /GREATEST\(usage_count - 1, 0\)/);
+    // Invoker rights: even with EXECUTE, an authenticated caller hits RLS (no UPDATE policy).
+    assert.doesNotMatch(claim + functionSql(sql, "refund_generation"), /SECURITY DEFINER/);
+    // Browsers can't call the metering functions at all.
+    assert.match(sql, /REVOKE EXECUTE ON FUNCTION public\.claim_generation\(UUID\), public\.refund_generation\(UUID\) FROM PUBLIC, anon, authenticated;/);
+    assert.match(sql, /GRANT EXECUTE ON FUNCTION public\.claim_generation\(UUID\), public\.refund_generation\(UUID\) TO service_role;/);
+});
+
+test("supabase/config.toml lets `supabase link` and `db push` run without `supabase init`", () => {
+    const projectPath = scaffold();
+    assert.match(read(projectPath, "supabase/config.toml"), /^project_id = "app"$/m);
+    assert.match(read(projectPath, "supabase/.gitignore"), /^\.temp$/m);
+});
+
+test("Stripe webhook upgrades, renews and downgrades plans", () => {
+    const route = read(scaffold(), "src/app/api/billing/webhook/route.ts");
+    assert.match(route, /webhooks\.constructEvent\(body, signature/);
+    assert.match(route, /case 'checkout\.session\.completed'[\s\S]*usage_limit: PLANS\[plan\]\.credits/);
+    // Each paid renewal resets the monthly quota; the first invoice (subscription_create) does not.
+    assert.match(route, /case 'invoice\.paid'[\s\S]*billing_reason === 'subscription_cycle'[\s\S]*usage_count: 0/);
+    assert.match(route, /case 'customer\.subscription\.deleted'[\s\S]*usage_limit: PLANS\.free\.credits/);
 });
 
 test("current model defaults and no pinned Stripe apiVersion", () => {
